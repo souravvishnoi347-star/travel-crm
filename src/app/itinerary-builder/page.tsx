@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { 
   Download, 
   Loader2, 
@@ -855,47 +856,66 @@ export function DynamicQrCodeSuite({
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi Travel to Uttarakhand, I have an inquiry regarding the ${title} itinerary`)}`;
   const googleReviewUrl = "https://g.page/r/traveltouttarakhand/review";
 
-  const waQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data=${encodeURIComponent(whatsappUrl)}`;
+  const fallbackQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=1&data=${encodeURIComponent(whatsappUrl)}`;
+  const [waQrDataUrl, setWaQrDataUrl] = useState<string>(fallbackQrUrl);
   const reviewQrUrl = "/gallery/google_review_qr.jpg";
 
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(whatsappUrl, {
+      width: 180,
+      margin: 1,
+      color: { dark: "#0b1329", light: "#ffffff" },
+    })
+      .then((url) => {
+        if (active && url) setWaQrDataUrl(url);
+      })
+      .catch(() => {
+        // Keep fallback URL if local QR generation fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [whatsappUrl]);
+
   return (
-    <div className="p-3 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50/50 to-indigo-50/60 border border-sky-200 shadow-2xs space-y-2">
-      <div className="flex items-center justify-between text-[11.5px] font-black text-[#0369a1]">
+    <div className="p-2.5 rounded-2xl bg-gradient-to-r from-sky-50/90 via-white to-indigo-50/70 border border-sky-300/80 shadow-2xs space-y-2">
+      <div className="flex items-center justify-between text-[11px] font-black text-[#0369a1]">
         <div className="flex items-center gap-1.5">
-          <span className="p-1 rounded bg-[#0369a1] text-white">
+          <span className="p-1 rounded-lg bg-[#0369a1] text-white shadow-2xs">
             <QrCode className="w-3.5 h-3.5" />
           </span>
-          <span>Live Interactive QR Codes · Scan with Phone Camera or Tap Directly</span>
+          <span>Live Interactive QR Codes · Scan with Camera or Tap Directly</span>
         </div>
-        <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+        <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
           Instant Mobile Access
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-2 gap-3">
         {/* QR 1: WhatsApp Support */}
         <a 
           href={whatsappUrl} 
           target="_blank" 
           rel="noopener noreferrer"
           data-pdf-link={whatsappUrl}
-          className="bg-white rounded-xl p-2.5 border border-sky-200 hover:border-emerald-400 hover:shadow-xs transition-all flex items-center gap-3 group cursor-pointer"
+          className="bg-white rounded-xl p-2 border border-sky-200 hover:border-emerald-400 hover:shadow-xs transition-all flex items-center gap-2.5 group cursor-pointer"
         >
-          <div className="w-16 h-16 rounded-lg bg-gray-50 border border-gray-100 p-0.5 flex items-center justify-center shrink-0">
-            <img src={waQrUrl} alt="WhatsApp QR" className="w-full h-full object-contain" />
+          <div className="w-16 h-16 rounded-lg bg-white border-2 border-emerald-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+            <img src={waQrDataUrl} alt="WhatsApp QR" loading="eager" className="w-full h-full object-contain" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1 text-[9.5px] font-black text-emerald-700 uppercase tracking-tight mb-0.5">
+            <div className="flex items-center gap-1 text-[9px] font-black text-emerald-700 uppercase tracking-tight mb-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               WhatsApp Live Desk
             </div>
-            <p className="text-[11.5px] font-black text-gray-900 group-hover:text-emerald-700 transition-colors leading-tight">
+            <p className="text-[11px] font-black text-gray-900 group-hover:text-emerald-700 transition-colors leading-tight">
               Scan for Chat Support
             </p>
-            <p className="text-[9px] text-gray-500 font-medium line-clamp-1 mt-0.5">
-              Direct Yatra Specialist ({phone || "+91 97190 38278"})
+            <p className="text-[8.5px] text-gray-500 font-medium line-clamp-1 mt-0.5">
+              Direct Specialist ({phone || "+91 97190 38278"})
             </p>
-            <span className="inline-block mt-1 text-[8.5px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+            <span className="inline-block mt-1 text-[8.5px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
               Chat on WhatsApp ➔
             </span>
           </div>
@@ -907,23 +927,23 @@ export function DynamicQrCodeSuite({
           target="_blank" 
           rel="noopener noreferrer"
           data-pdf-link={googleReviewUrl}
-          className="bg-white rounded-xl p-2.5 border border-sky-200 hover:border-amber-400 hover:shadow-xs transition-all flex items-center gap-3 group cursor-pointer"
+          className="bg-white rounded-xl p-2 border border-sky-200 hover:border-amber-400 hover:shadow-xs transition-all flex items-center gap-2.5 group cursor-pointer"
         >
-          <div className="w-16 h-16 rounded-lg bg-gray-50 border border-gray-100 p-0.5 flex items-center justify-center shrink-0">
-            <img src={reviewQrUrl} alt="Google Reviews QR" className="w-full h-full object-contain" />
+          <div className="w-16 h-16 rounded-lg bg-white border-2 border-amber-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+            <img src={reviewQrUrl} alt="Google Reviews QR" loading="eager" className="w-full h-full object-contain" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1 text-[9.5px] font-black text-amber-700 uppercase tracking-tight mb-0.5">
+            <div className="flex items-center gap-1 text-[9px] font-black text-amber-700 uppercase tracking-tight mb-0.5">
               <span>⭐</span>
               Google Verified Reviews
             </div>
-            <p className="text-[11.5px] font-black text-gray-900 group-hover:text-amber-700 transition-colors leading-tight">
+            <p className="text-[11px] font-black text-gray-900 group-hover:text-amber-700 transition-colors leading-tight">
               Scan to Review Us
             </p>
-            <p className="text-[9px] text-gray-500 font-medium line-clamp-1 mt-0.5">
+            <p className="text-[8.5px] text-gray-500 font-medium line-clamp-1 mt-0.5">
               Rated 4.9 ★ by 1,200+ Happy Pilgrims
             </p>
-            <span className="inline-block mt-1 text-[8.5px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+            <span className="inline-block mt-1 text-[8.5px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
               5-Star Google Review ➔
             </span>
           </div>
@@ -4176,50 +4196,47 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
   // MODULAR PAGE RENDERERS (Identical across Preview & Print)
   // =========================================================
   
-  // Reusable Luxury Page Footer (Unified across all 4 pages)
+  // Reusable Luxury Page Footer (Unified across all 4 pages — zero overlap)
   const renderPageFooter = (pageNum: number, totalPages: number = 4) => (
-    <div className="relative z-10 border-t border-sky-200/90 pt-1.5 flex justify-between items-center text-[10.5px] text-gray-700 font-medium whitespace-nowrap bg-gradient-to-r from-sky-50/70 via-white to-sky-50/70 px-2.5 py-1 rounded-lg mt-auto shadow-2xs">
-      <div className="flex items-center gap-2">
-        <span className="font-serif font-black text-[#0369a1] text-[11px] tracking-wide">
+    <div className="relative z-10 border-t border-sky-200/90 pt-1.5 flex items-center justify-between gap-3 text-[9.5px] text-gray-700 font-medium whitespace-nowrap bg-gradient-to-r from-sky-50/70 via-white to-sky-50/70 px-3 py-1 rounded-lg mt-auto shadow-2xs">
+      <div className="flex items-center gap-1.5 shrink-0">
+        <span className="font-serif font-black text-[#0369a1] text-[10.5px] tracking-wide">
           {data.contactAgency}
         </span>
         <span className="text-gray-300">•</span>
-        <span className="font-bold text-gray-950 flex items-center gap-1 text-[10px]">
+        <span className="font-bold text-gray-900 flex items-center gap-1">
           <span className="text-emerald-600">📞</span> {data.contactPhone}
         </span>
       </div>
 
-      <div className="flex items-center gap-2 text-[10px]">
+      <div className="flex items-center gap-2.5 text-[9.5px] shrink-0">
         <a 
           href="https://traveltouttrakhand.com" 
           target="_blank" 
           rel="noopener noreferrer" 
           data-pdf-link="https://traveltouttrakhand.com" 
-          className="font-bold text-[#0369a1] hover:underline flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-sky-200 shadow-2xs"
+          className="font-bold text-[#0369a1] hover:underline flex items-center gap-1"
         >
           <span>🌐 traveltouttrakhand.com</span>
         </a>
-        <span className="text-gray-300">•</span>
+        <span className="text-gray-300">|</span>
         <a 
           href="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
           target="_blank" 
           rel="noopener noreferrer" 
           data-pdf-link="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
-          className="font-bold text-gray-800 hover:underline flex items-center gap-1 bg-white px-2 py-0.5 rounded-full border border-rose-200 shadow-2xs"
+          className="font-bold text-rose-700 hover:underline flex items-center gap-1"
         >
           <svg className="w-3 h-3 fill-[#FF0000] shrink-0" viewBox="0 0 24 24">
             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
           </svg>
-          <span className="text-rose-700 font-bold">@traveltouttarakhand</span>
+          <span>@traveltouttarakhand</span>
         </a>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <span className="text-[8.5px] font-bold uppercase tracking-wider text-gray-500">Official Proposal</span>
-        <span className="bg-gradient-to-r from-[#0369a1] to-[#0284c7] text-white text-[9px] font-black tracking-wider px-2 py-0.5 rounded-full shadow-2xs">
-          Page {pageNum} of {totalPages}
-        </span>
-      </div>
+      <span className="bg-gradient-to-r from-[#0b1329] to-[#0369a1] text-white text-[8.5px] font-black tracking-wider px-2.5 py-0.5 rounded-full shadow-2xs shrink-0">
+        Page {pageNum} of {totalPages}
+      </span>
     </div>
   );
 
@@ -5175,116 +5192,116 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
           />
         )}
 
-        {/* Executive Authorized Booking & Support Desk Card */}
-        <div className="relative rounded-2xl border border-sky-300/80 bg-gradient-to-br from-sky-50/90 via-white to-blue-50/70 p-2.5 sm:p-3 shadow-xs overflow-hidden mt-1">
-          {/* Decorative Background Accents */}
-          <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-sky-200/30 rounded-full blur-xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-6 -mb-6 w-24 h-24 bg-blue-200/25 rounded-full blur-xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col gap-2">
-            {/* Top Row: Official Agency Branding & Govt Regd Badge */}
-            <div className="flex items-center justify-between border-b border-sky-200/70 pb-1.5">
-              <div className="flex items-center gap-2.5">
-                <img src="/logo.png" alt="logo" className="h-10 w-auto object-contain drop-shadow-xs" />
-                <div className="text-left">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-[13px] font-serif font-black text-[#0369a1] leading-tight tracking-wide">
-                      {data.contactAgency}
-                    </h4>
-                    <span className="text-[8px] font-black uppercase tracking-wider text-sky-800 bg-sky-100/90 px-1.5 py-0.2 rounded border border-sky-200">
-                      Haridwar Desk
-                    </span>
-                  </div>
-                  <p className="text-[8.5px] text-gray-600 font-semibold mt-0.5">
-                    Shop 38, Pursharthi Market, Near Haridwar Railway Station
-                  </p>
-                </div>
+        {/* Executive VIP Concierge Closing Card */}
+        <div className="relative rounded-2xl border border-[#0369a1]/40 bg-white shadow-sm overflow-hidden mt-1">
+          {/* Royal Navy Header Bar */}
+          <div className="bg-gradient-to-r from-[#0b1329] via-[#0c2d57] to-[#0369a1] px-3.5 py-2 flex items-center justify-between text-white">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow-xs shrink-0">
+                <img src="/logo.png" alt="logo" className="h-full w-full object-contain" />
               </div>
-
-              <div className="text-right flex flex-col items-end gap-0.5">
-                <span className="inline-flex items-center gap-1 text-[8px] font-black text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                  <span>✓ Govt. Registered Tour Operator</span>
-                </span>
-                <span className="text-[7.5px] text-gray-500 font-semibold">
-                  Uttarakhand Tourism Regd: UTTR/HARIDWAR/08-2024/007176
-                </span>
+              <div className="text-left">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-[13.5px] font-serif font-black text-white leading-tight tracking-wide">
+                    {data.contactAgency}
+                  </h4>
+                  <span className="text-[7.5px] font-black uppercase tracking-wider text-amber-300 bg-amber-400/15 px-1.5 py-0.5 rounded border border-amber-300/35">
+                    Haridwar Head Office
+                  </span>
+                </div>
+                <p className="text-[8.5px] text-sky-100/90 font-medium mt-0.5">
+                  📍 Shop 38, Pursharthi Market, Near Haridwar Railway Station
+                </p>
               </div>
             </div>
 
-            {/* Middle Row: Contact Specialist Officer & Quick Actions */}
-            <div className="grid grid-cols-2 gap-2.5 items-center">
-              {/* Left Column: Direct Contact Specialist */}
-              <div className="flex items-center gap-2.5 bg-white/95 border border-sky-200/90 rounded-xl p-2 shadow-2xs">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#0369a1] to-sky-500 flex items-center justify-center text-white font-black text-sm shadow-xs shrink-0">
-                  👤
-                </div>
-                <div className="text-left min-w-0">
-                  <p className="text-[8.5px] uppercase tracking-wider text-sky-700 font-black">
-                    Chief Yatra Specialist
-                  </p>
-                  <p className="text-[12px] font-black text-gray-950 leading-tight truncate">
-                    {data.contactPerson}
-                  </p>
-                  <a 
-                    href={`tel:${data.contactPhone}`} 
-                    className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#0369a1] hover:text-sky-700 mt-0.5 transition"
-                  >
-                    <span className="text-emerald-600">📞</span>
-                    <span>{data.contactPhone}</span>
-                    <span className="text-[7.5px] font-black text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-1 py-0.2 rounded">
-                      Call & WhatsApp
-                    </span>
-                  </a>
-                </div>
-              </div>
+            <div className="text-right flex flex-col items-end gap-0.5">
+              <span className="inline-flex items-center gap-1 text-[8px] font-black text-emerald-200 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>Govt. Registered Tour Operator</span>
+              </span>
+              <span className="text-[7.5px] text-sky-200/85 font-medium">
+                Regd: UTTR/HARIDWAR/08-2024/007176
+              </span>
+            </div>
+          </div>
 
-              {/* Right Column: Interactive Digital Portals */}
-              <div className="flex flex-col gap-1.5 justify-center">
+          {/* Middle Row: Director Profile + Digital Actions */}
+          <div className="p-2.5 bg-gradient-to-br from-sky-50/50 via-white to-blue-50/40 grid grid-cols-2 gap-2.5 items-center">
+            {/* Left Column: Direct Contact Specialist with Real Photo */}
+            <div className="flex items-center gap-2.5 bg-white border border-sky-200/90 rounded-xl p-2 shadow-2xs">
+              <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#0369a1] bg-sky-50 shrink-0 shadow-xs">
+                <img
+                  src={data.trustPhotos?.ownerPhoto || "/certificates/owner.jpeg"}
+                  alt={data.contactPerson}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="text-left min-w-0 flex-1">
+                <p className="text-[8px] uppercase tracking-wider text-[#0369a1] font-black">
+                  Chief Yatra Specialist
+                </p>
+                <p className="text-[12px] font-black text-gray-950 leading-tight truncate">
+                  {data.contactPerson}
+                </p>
                 <a 
-                  href="https://traveltouttrakhand.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  data-pdf-link="https://traveltouttrakhand.com" 
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/95 border border-sky-200/90 text-sky-950 hover:bg-sky-50 shadow-2xs group transition"
+                  href={`tel:${data.contactPhone}`} 
+                  className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#0369a1] hover:text-sky-700 mt-0.5 transition"
                 >
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#0369a1]">
-                    <span className="text-sm">🌐</span>
-                    <span>www.traveltouttrakhand.com</span>
-                  </span>
-                  <span className="text-[8px] font-black text-sky-600 uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
-                    Official Portal →
-                  </span>
-                </a>
-                <a 
-                  href="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  data-pdf-link="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/95 border border-rose-200/90 text-gray-950 hover:bg-rose-50 shadow-2xs group transition"
-                >
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-gray-900">
-                    <svg className="w-3.5 h-3.5 fill-[#FF0000] shrink-0" viewBox="0 0 24 24">
-                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                    <span>YouTube: <strong className="text-red-700 font-black">@traveltouttarakhand</strong></span>
-                  </span>
-                  <span className="text-[8px] font-black text-rose-600 uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
-                    Travel Vlogs →
+                  <span className="text-emerald-600">📞</span>
+                  <span>{data.contactPhone}</span>
+                  <span className="text-[7.5px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                    24×7 Call &amp; WA
                   </span>
                 </a>
               </div>
             </div>
 
-            {/* Bottom Row: Divine Motto Ribbon */}
-            <div className="flex items-center justify-between pt-1 border-t border-sky-200/70 text-[9.5px]">
-              <span className="font-serif font-black text-[#0369a1] tracking-widest flex items-center gap-1">
-                <span>🕉️</span> <span>{data.motto || "जय बद्री विशाल · जय श्री केदार"}</span>
-              </span>
-              <span className="text-[8.5px] font-bold text-sky-800 flex items-center gap-1">
-                <span>🏔️</span> <span>Uttarakhand Pilgrimage & Snow Holiday Experts · 100% Verified Fleet</span>
-              </span>
+            {/* Right Column: Interactive Digital Portals */}
+            <div className="flex flex-col gap-1.5 justify-center">
+              <a 
+                href="https://traveltouttrakhand.com" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                data-pdf-link="https://traveltouttrakhand.com" 
+                className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white border border-sky-200/90 text-sky-950 hover:bg-sky-50 shadow-2xs group transition"
+              >
+                <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#0369a1]">
+                  <span className="text-xs">🌐</span>
+                  <span>www.traveltouttrakhand.com</span>
+                </span>
+                <span className="text-[8px] font-black text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded uppercase tracking-wider">
+                  Portal →
+                </span>
+              </a>
+              <a 
+                href="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                data-pdf-link="https://youtube.com/@traveltouttarakhand?si=VZngU7DnLfieaSRl" 
+                className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white border border-rose-200/90 text-gray-950 hover:bg-rose-50 shadow-2xs group transition"
+              >
+                <span className="flex items-center gap-1.5 text-[10px] font-bold text-gray-900">
+                  <svg className="w-3.5 h-3.5 fill-[#FF0000] shrink-0" viewBox="0 0 24 24">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                  <span>YouTube: <strong className="text-red-700 font-black">@traveltouttarakhand</strong></span>
+                </span>
+                <span className="text-[8px] font-black text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded uppercase tracking-wider">
+                  Vlogs →
+                </span>
+              </a>
             </div>
+          </div>
+
+          {/* Bottom Row: Auspicious Motto & Verified Trust Strip */}
+          <div className="bg-gradient-to-r from-amber-50/80 via-sky-50/60 to-emerald-50/70 px-3.5 py-1.5 border-t border-sky-200/70 flex items-center justify-between text-[9px]">
+            <span className="font-serif font-black text-[#0369a1] tracking-wider flex items-center gap-1">
+              <span>🕉️</span> <span>{data.motto || "जय बद्री विशाल · जय श्री केदार"}</span>
+            </span>
+            <span className="font-bold text-emerald-800 flex items-center gap-1">
+              <span>⭐</span> <span>4.9/5 Google Verified · 100% Own Fleet &amp; Transparent Pricing</span>
+            </span>
           </div>
         </div>
 
