@@ -4737,155 +4737,96 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
             </div>
           )}
 
-          {/* Dynamic Pax & Vehicle Matrix Table OR Single Package Quotation Table */}
+          {/* Confirmed Package Quotation Table (Manual Per Person & Total) */}
           <div className="space-y-1 pt-0.5">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-serif font-black text-[#0369a1] flex items-center gap-2">
-                <span>{data.paxVehicleSlabs && data.paxVehicleSlabs.length > 0 && data.showPaxMatrixOnPrint === true && data.selectedPricingOption === "matrix_table" ? "Group Sizing, Vehicle & Pricing Matrix" : "Confirmed Package Quotation"}</span>
-                {data.selectedPaxCount && (
+                <span>Confirmed Package Quotation</span>
+                {data.customGroupSizing && (
                   <span className="text-[10px] font-sans font-black bg-sky-100 text-[#0369a1] border border-sky-300 px-2.5 py-0.5 rounded-full">
-                    Quoted for: {String(data.selectedPaxCount).padStart(2, '0')} Pax
+                    {data.customGroupSizing}
                   </span>
                 )}
               </h3>
               <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                {data.paxVehicleSlabs && data.paxVehicleSlabs.length > 0 && data.showPaxMatrixOnPrint === true && data.selectedPricingOption === "matrix_table" ? "Dedicated Fleet · MAP Meals · Double Sharing" : "Standard Private Package"}
+                Standard Private Package
               </span>
             </div>
 
-            <p className="text-[11.5px] text-gray-700 font-medium leading-snug">
-              {data.pricingSubtitle}
-            </p>
-
-            {data.paxVehicleSlabs && data.paxVehicleSlabs.length > 0 && data.showPaxMatrixOnPrint === true && data.selectedPricingOption === "matrix_table" ? (
-              <div className="border border-sky-300 rounded-xl overflow-hidden mt-1.5 shadow-2xs">
-                <table className="w-full text-xs text-center">
-                  <thead className="bg-gradient-to-r from-sky-900 via-[#0369a1] to-sky-900 text-white font-bold text-[10.5px]">
-                    <tr>
-                      <th className="px-2.5 py-2 text-left">Group Sizing</th>
-                      <th className="px-2 py-2 text-left">Dedicated Mountain Vehicle</th>
-                      <th className="px-2 py-2">Stay &amp; Rooms</th>
-                      <th className="px-2 py-2">Meal Plan</th>
-                      <th className="px-2.5 py-2 text-right">Price / Person</th>
-                      <th className="px-3 py-2 text-right bg-sky-950/80">Total Package Cost</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 text-[11px]">
-                    {data.paxVehicleSlabs.map((slab, sIdx) => {
-                      const isSelected = data.selectedPaxCount === slab.paxCount;
-                      return (
-                        <tr 
-                          key={sIdx} 
-                          className={isSelected ? "bg-amber-50/90 font-bold border-l-4 border-l-amber-500" : (sIdx % 2 === 0 ? "bg-white" : "bg-sky-50/40")}
-                        >
-                          <td className="px-3 py-1.5 text-left font-black text-gray-900 flex items-center gap-1.5">
-                            <span className={isSelected ? "text-amber-900 font-black text-[11.5px]" : "text-gray-950 font-bold"}>
-                              {slab.paxLabel}
-                            </span>
-                            {isSelected && (
-                              <span className="text-[8.5px] font-black bg-amber-500 text-white px-1.5 py-0.2 rounded shadow-2xs uppercase tracking-wider">
-                                Selected
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-left text-gray-900 font-bold">
-                            🚗 {slab.vehicleName}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-gray-800 font-medium">
-                            {slab.roomsCount}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-gray-700 font-medium">
-                            {slab.mealPlan}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-right font-black text-[#0369a1] text-[11.5px] whitespace-nowrap">
-                            ₹ {slab.ratePerPax.toLocaleString('en-IN')}/- <span className="text-[9px] font-semibold text-gray-500 block">/ person</span>
-                          </td>
-                          <td className="px-3 py-1.5 text-right font-black text-emerald-800 text-[12px] bg-emerald-50/60 whitespace-nowrap">
-                            ₹ {(slab.totalPackageRate || (slab.paxCount * slab.ratePerPax)).toLocaleString('en-IN')}/- <span className="text-[8.5px] font-bold text-emerald-700 block">Total Package</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="border-2 border-sky-300 rounded-xl overflow-hidden mt-1.5 shadow-xs bg-white">
-                <table className="w-full text-xs text-center">
-                  <thead className="bg-gradient-to-r from-sky-950 via-[#0369a1] to-sky-950 text-white font-bold text-[11px]">
-                    <tr>
-                      <th className="px-3.5 py-2 text-left">Confirmed Package &amp; Group</th>
-                      <th className="px-2.5 py-2 text-right">Price / Person</th>
-                      <th className="px-3.5 py-2 text-right bg-emerald-700 text-white font-black">Total Package Cost</th>
-                      <th className="px-2.5 py-2 text-center">Hotel Category &amp; Rooms</th>
-                      <th className="px-2.5 py-2 text-center">Meals Included</th>
-                      <th className="px-2.5 py-2 text-center">Dedicated Transport</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-[11.5px]">
-                    {(() => {
-                      const currentSlab = data.paxVehicleSlabs?.find(s => s.paxCount === (data.selectedPaxCount || 4));
-                      const matchingTier = data.pricingTiers.find(t => {
-                        const pMatch = t.package.match(/^(\d+)\s*Pax/i);
-                        return pMatch && parseInt(pMatch[1]) === (data.selectedPaxCount || 4);
-                      }) || data.pricingTiers[0];
-
-                      let paxCount = data.selectedPaxCount;
-                      if (!paxCount && currentSlab) paxCount = currentSlab.paxCount;
-                      if (!paxCount && matchingTier?.package) {
-                        const pMatch = matchingTier.package.match(/^(\d+)\s*Pax/i);
-                        if (pMatch) paxCount = parseInt(pMatch[1]);
-                      }
-                      if (!paxCount) paxCount = 4;
-
-                      let perPaxNum = currentSlab?.ratePerPax || 0;
-                      if (!perPaxNum && matchingTier?.price) {
-                        perPaxNum = parseInt(matchingTier.price.replace(/[^\d]/g, '')) || 0;
-                      }
-                      if (!perPaxNum) perPaxNum = 15999;
-                      const perPaxStr = `₹ ${perPaxNum.toLocaleString('en-IN')} / Pax`;
-
-                      // ALWAYS compute true total package cost: rate * paxCount!
-                      const calculatedTotalNum = currentSlab?.totalPackageRate || (perPaxNum * paxCount);
-                      const totalCostStr = `₹ ${calculatedTotalNum.toLocaleString('en-IN')}/-`;
-
-                      const groupLabel = currentSlab ? `${currentSlab.paxLabel} (${currentSlab.vehicleName})` : (matchingTier?.package || `${String(paxCount).padStart(2, '0')} Pax Private Tour`);
-                      const vehicle = currentSlab?.vehicleName || matchingTier?.specialFeature?.replace(/^Dedicated\s+/i, "") || data.selectedVehicle || "Swift Dzire / Sedan";
-                      const rooms = currentSlab?.roomsCount || "Standard Clean Mountain Stays";
-                      const hotelCat = currentSlab?.hotelCategory || matchingTier?.hotelCategory || "Standard Clean Alpine Hotel";
-                      const meals = currentSlab?.mealPlan || matchingTier?.meals || "Breakfast & Dinner (MAP Plan)";
-
-                      return (
-                        <tr className="bg-white">
-                          <td className="px-3.5 py-3 font-black text-gray-950 text-left text-[12px]">
-                            <span className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                              <span>{groupLabel}</span>
-                            </span>
-                          </td>
-                          <td className="px-2.5 py-3 font-black text-[#0369a1] text-[12.5px] text-right whitespace-nowrap">
-                            {perPaxStr}
-                          </td>
-                          <td className="px-3.5 py-3 font-black text-emerald-950 text-[14px] text-right bg-emerald-50/90 border-l border-r border-emerald-300 whitespace-nowrap">
-                            <span className="text-emerald-800 text-[14px] font-black">{totalCostStr}</span>
-                            <span className="text-[8.5px] font-bold text-emerald-700 block">Total Package ({paxCount} Pax)</span>
-                          </td>
-                          <td className="px-2.5 py-3 text-gray-900 font-bold text-[11px] text-center">
-                            {hotelCat} — {rooms}
-                          </td>
-                          <td className="px-2.5 py-3 text-gray-800 font-medium text-[11px] text-center">
-                            {meals}
-                          </td>
-                          <td className="px-2.5 py-3 text-center font-bold text-gray-900 text-[11px]">
-                            Dedicated {vehicle} (Private Hill Chauffeur)
-                          </td>
-                        </tr>
-                      );
-                    })()}
-                  </tbody>
-                </table>
-              </div>
+            {data.pricingSubtitle && (
+              <p className="text-[11.5px] text-gray-700 font-medium leading-snug">
+                {data.pricingSubtitle}
+              </p>
             )}
+
+            <div className="border-2 border-sky-300 rounded-xl overflow-hidden mt-1.5 shadow-xs bg-white">
+              <table className="w-full text-xs text-center">
+                <thead className="bg-gradient-to-r from-sky-950 via-[#0369a1] to-sky-950 text-white font-bold text-[11px]">
+                  <tr>
+                    <th className="px-3.5 py-2 text-left">Confirmed Package &amp; Group</th>
+                    <th className="px-2.5 py-2 text-right">Price / Person</th>
+                    <th className="px-3.5 py-2 text-right bg-emerald-700 text-white font-black">Total Package Cost</th>
+                    <th className="px-2.5 py-2 text-center">Hotel Category &amp; Rooms</th>
+                    <th className="px-2.5 py-2 text-center">Meals Included</th>
+                    <th className="px-2.5 py-2 text-center">Dedicated Transport</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 text-[11.5px]">
+                  {(data.pricingTiers && data.pricingTiers.length > 0
+                    ? data.pricingTiers
+                    : [{
+                        package: data.customGroupSizing || "Private Standard Package",
+                        price: "",
+                        totalPackagePrice: "",
+                        hotelCategory: "Standard Clean Alpine Hotel",
+                        meals: "Breakfast & Dinner (MAP Plan)",
+                        specialFeature: data.selectedVehicle || "Dedicated Hill Vehicle",
+                      }]
+                  ).map((tier, tIdx) => {
+                    const rawPerPax = (tier.price || "").trim();
+                    const perPaxDisplay = rawPerPax
+                      ? (/^\d[\d,]*$/.test(rawPerPax) ? `₹ ${Number(rawPerPax.replace(/,/g, "")).toLocaleString("en-IN")} / Pax` : rawPerPax)
+                      : "On Request";
+
+                    const rawTotal = (tier.totalPackagePrice || "").trim();
+                    const totalDisplay = rawTotal
+                      ? (/^\d[\d,]*$/.test(rawTotal) ? `₹ ${Number(rawTotal.replace(/,/g, "")).toLocaleString("en-IN")}/-` : rawTotal)
+                      : "As Per Quote";
+
+                    const vehicle = tier.specialFeature?.replace(/^Dedicated\s+/i, "") || data.selectedVehicle || "Dedicated Hill Vehicle";
+                    const hotelCat = tier.hotelCategory || "Standard Clean Alpine Hotel";
+                    const meals = tier.meals || "Breakfast & Dinner (MAP Plan)";
+
+                    return (
+                      <tr key={tIdx} className="bg-white">
+                        <td className="px-3.5 py-3 font-black text-gray-950 text-left text-[12px]">
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span>{tier.package || data.customGroupSizing || "Private Standard Package"}</span>
+                          </span>
+                        </td>
+                        <td className="px-2.5 py-3 font-black text-[#0369a1] text-[12.5px] text-right whitespace-nowrap">
+                          {perPaxDisplay}
+                        </td>
+                        <td className="px-3.5 py-3 font-black text-emerald-950 text-[14px] text-right bg-emerald-50/90 border-l border-r border-emerald-300 whitespace-nowrap">
+                          <span className="text-emerald-800 text-[14px] font-black">{totalDisplay}</span>
+                          <span className="text-[8.5px] font-bold text-emerald-700 block">Total Package Cost</span>
+                        </td>
+                        <td className="px-2.5 py-3 text-gray-900 font-bold text-[11px] text-center">
+                          {hotelCat}
+                        </td>
+                        <td className="px-2.5 py-3 text-gray-800 font-medium text-[11px] text-center">
+                          {meals}
+                        </td>
+                        <td className="px-2.5 py-3 text-center font-bold text-gray-900 text-[11px]">
+                          {vehicle}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             <p className="text-[10px] text-gray-600 font-semibold italic mt-1">
               {data.pricingNote}
@@ -5373,193 +5314,146 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
             </div>
           </div>
 
-          {/* ❄️ Winter Holidays 2026-27 Shortcuts Bar (Special Focus) */}
-          <div className="bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-indigo-50/90 border border-blue-200 rounded-xl p-3 shadow-xs -mt-1 space-y-2.5">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">❄️</span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-950 flex items-center gap-1">
-                  Winter Holidays Itinerary Shortcuts:
-                </span>
-                <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full border border-blue-300">
-                  Nov 2026 – Mar 2027
-                </span>
-              </div>
-              <span className="text-[10.5px] text-blue-700 font-semibold">⚡ 1-Click Load Itinerary + Confirmed Stays</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {/* 1. Auli (3D/2N) */}
+          {/* Unified Package Preset Dropdown + Gallery Button */}
+          <div className="bg-gradient-to-r from-sky-50/90 via-blue-50/60 to-indigo-50/70 border border-sky-200 rounded-xl p-3 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-black uppercase tracking-wider text-sky-950 flex items-center gap-1.5">
+                <span>📦</span>
+                <span>Select Package Preset</span>
+              </label>
               <button
                 type="button"
-                onClick={() => setData(AULI_3D_PRESET)}
-                className="px-2.5 py-2 bg-white hover:bg-sky-600 text-sky-950 hover:text-white border border-sky-300 hover:border-sky-600 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center justify-between gap-1.5 group"
-                title="Auli (3D/2N) • 2 Nights Stay in Joshimath"
+                onClick={() => setShowGalleryModal(true)}
+                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-[11px] font-bold transition cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
+                title="Select photos from your Dham Photo Library & Custom Uploads"
               >
-                <span className="font-bold truncate">🏔️ Auli (3D/2N)</span>
-                <span className="text-[10px] text-sky-700 group-hover:text-sky-100 bg-sky-50 group-hover:bg-sky-700/60 px-1.5 py-0.5 rounded font-medium border border-sky-200 group-hover:border-transparent shrink-0">2N Joshimath</span>
-              </button>
-
-              {/* 2. Chopta (3D/2N) */}
-              <button
-                type="button"
-                onClick={() => setData(CHOPTA_3D_PRESET)}
-                className="px-2.5 py-2 bg-white hover:bg-emerald-600 text-emerald-950 hover:text-white border border-emerald-300 hover:border-emerald-600 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center justify-between gap-1.5 group"
-                title="Chopta (3D/2N) • 2 Nights Stay in Chopta"
-              >
-                <span className="font-bold truncate">🌲 Chopta (3D/2N)</span>
-                <span className="text-[10px] text-emerald-700 group-hover:text-emerald-100 bg-emerald-50 group-hover:bg-emerald-700/60 px-1.5 py-0.5 rounded font-medium border border-emerald-200 group-hover:border-transparent shrink-0">2N Chopta</span>
-              </button>
-
-              {/* 3. Rishikesh + Mussoorie (3D/2N) */}
-              <button
-                type="button"
-                onClick={() => setData(RISHIKESH_MUSSOORIE_3D_PRESET)}
-                className="px-2.5 py-2 bg-white hover:bg-purple-600 text-purple-950 hover:text-white border border-purple-300 hover:border-purple-600 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center justify-between gap-1.5 group"
-                title="Rishikesh + Mussoorie (3D/2N) • 1st Night Rishikesh, 2nd Night Mussoorie"
-              >
-                <span className="font-bold truncate">🧘‍♂️ Rishikesh + Muss (3D)</span>
-                <span className="text-[10px] text-purple-700 group-hover:text-purple-100 bg-purple-50 group-hover:bg-purple-700/60 px-1.5 py-0.5 rounded font-medium border border-purple-200 group-hover:border-transparent shrink-0">1N Rishi + 1N Muss</span>
-              </button>
-
-              {/* 4. Auli + Chopta + Tungnath (5D/4N) */}
-              <button
-                type="button"
-                onClick={() => setData(AULI_CHOPTA_TUNGNATH_5D_PRESET)}
-                className="px-2.5 py-2 bg-white hover:bg-indigo-600 text-indigo-950 hover:text-white border border-indigo-300 hover:border-indigo-600 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs flex items-center justify-between gap-1.5 group"
-                title="Auli + Chopta + Tungnath (5D/4N) • 2N Ukhimath/Chopta + 2N Joshimath/Rudraprayag"
-              >
-                <span className="font-bold truncate">❄️ Auli + Chopta (5D)</span>
-                <span className="text-[10px] text-indigo-700 group-hover:text-indigo-100 bg-indigo-50 group-hover:bg-indigo-700/60 px-1.5 py-0.5 rounded font-medium border border-indigo-200 group-hover:border-transparent shrink-0">2N Ukhi + 2N Joshi</span>
-              </button>
-
-              {/* 5. Auli + Chopta + Tungnath + Mussoorie (6D/5N) */}
-              <button
-                type="button"
-                onClick={() => setData(AULI_CHOPTA_TUNGNATH_MUSSOORIE_6D_PRESET)}
-                className="col-span-1 sm:col-span-2 px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-600 hover:to-orange-600 text-amber-950 hover:text-white border border-amber-300 hover:border-amber-600 rounded-xl text-xs font-bold transition cursor-pointer shadow-2xs flex items-center justify-between gap-2 group"
-                title="Auli + Chopta + Tungnath + Mussoorie (6D/5N) • 1N Mussoorie, 2N & 3N Ukhimath, 4N Joshimath, 5N Joshimath/Rudraprayag"
-              >
-                <span className="font-black flex items-center gap-1.5 truncate">
-                  <span>👑</span>
-                  <span>Auli + Chopta + Tungnath + Mussoorie (6D/5N)</span>
-                </span>
-                <span className="text-[10px] text-amber-800 group-hover:text-amber-100 bg-amber-100/90 group-hover:bg-amber-700/60 px-2 py-0.5 rounded font-bold border border-amber-200 group-hover:border-transparent shrink-0">
-                  1N Muss + 2N Ukhi + 1N Joshi + 1N Rudra
-                </span>
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>Gallery ({dhamGallery.filter(p => p.isCustom).length > 0 ? `${dhamGallery.filter(p => p.isCustom).length} Custom` : `${dhamGallery.length}`})</span>
               </button>
             </div>
+
+            <select
+              value={
+                data.title === AULI_3D_PRESET.title ? "auli_3d" :
+                data.title === CHOPTA_3D_PRESET.title ? "chopta_3d" :
+                data.title === RISHIKESH_MUSSOORIE_3D_PRESET.title ? "rishikesh_mussoorie_3d" :
+                data.title === AULI_CHOPTA_TUNGNATH_5D_PRESET.title ? "auli_chopta_5d" :
+                data.title === AULI_CHOPTA_TUNGNATH_MUSSOORIE_6D_PRESET.title ? "auli_chopta_mussoorie_6d" :
+                data.title === CHARDHAM_12P_10D_PRESET.title ? "chardham_12p" :
+                data.title === DODHAM_6D_PRESET.title ? "dodham_6d" :
+                "chardham_10d"
+              }
+              onChange={(e) => {
+                const presetMap: Record<string, ItineraryData> = {
+                  auli_3d: AULI_3D_PRESET,
+                  chopta_3d: CHOPTA_3D_PRESET,
+                  rishikesh_mussoorie_3d: RISHIKESH_MUSSOORIE_3D_PRESET,
+                  auli_chopta_5d: AULI_CHOPTA_TUNGNATH_5D_PRESET,
+                  auli_chopta_mussoorie_6d: AULI_CHOPTA_TUNGNATH_MUSSOORIE_6D_PRESET,
+                  chardham_12p: CHARDHAM_12P_10D_PRESET,
+                  chardham_10d: CHARDHAM_PRESET,
+                  dodham_6d: DODHAM_6D_PRESET,
+                };
+                const chosen = presetMap[e.target.value];
+                if (chosen) {
+                  const cleanTiers = (chosen.pricingTiers && chosen.pricingTiers.length > 0
+                    ? [chosen.pricingTiers[0]]
+                    : [{ package: "Private Standard Package", price: "", totalPackagePrice: "", hotelCategory: "Standard Clean Hotel", meals: "Breakfast & Dinner (MAP)", specialFeature: chosen.selectedVehicle || "Dedicated Hill Vehicle" }]
+                  ).map(t => ({
+                    ...t,
+                    price: "",
+                    totalPackagePrice: "",
+                  }));
+                  setData({
+                    ...chosen,
+                    paxVehicleSlabs: undefined,
+                    showPaxMatrixOnPrint: false,
+                    selectedPricingOption: "single_quote",
+                    selectedPaxCount: undefined,
+                    pricingTiers: cleanTiers,
+                  });
+                }
+              }}
+              className="w-full px-3 py-2 bg-white border-2 border-sky-300 hover:border-[#0369a1] focus:border-[#0369a1] focus:outline-none rounded-xl text-xs font-bold text-gray-900 shadow-2xs cursor-pointer"
+            >
+              <optgroup label="❄️ Winter Holidays Packages (Nov 2026 – Mar 2027)">
+                <option value="auli_3d">🏔️ Auli Winter Wonderland (3D/2N · 2N Joshimath)</option>
+                <option value="chopta_3d">🌲 Chopta &amp; Tungnath Snow (3D/2N · 2N Chopta)</option>
+                <option value="rishikesh_mussoorie_3d">🧘‍♂️ Rishikesh + Mussoorie (3D/2N · 1N Rishi + 1N Muss)</option>
+                <option value="auli_chopta_5d">❄️ Auli + Chopta + Tungnath (5D/4N · 2N Ukhi + 2N Joshi)</option>
+                <option value="auli_chopta_mussoorie_6d">👑 Auli + Chopta + Tungnath + Mussoorie (6D/5N)</option>
+              </optgroup>
+              <optgroup label="🛕 Pilgrimage &amp; Chardham Packages">
+                <option value="chardham_12p">🛕 10D Chardham Yatra (12 Pax Standard)</option>
+                <option value="chardham_10d">🛕 10D Chardham Yatra (Standard)</option>
+                <option value="dodham_6d">🛕 6D Do Dham Yatra (Kedarnath + Badrinath)</option>
+              </optgroup>
+            </select>
           </div>
 
-          {/* Pilgrimage Presets & Quick Tools Bar */}
-          <div className="flex items-center gap-1.5 flex-wrap -mt-1">
-            <span className="text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mr-1">Chardham Presets:</span>
-            <button
-              type="button"
-              onClick={() => setData(CHARDHAM_12P_10D_PRESET)}
-              className="px-2.5 py-1 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
-              title="10 Days / 9 Nights Chardham Package for 12 Pax (Tempo Traveller & Standard Clean Stays)"
-            >
-              10D Chardham (12 Pax Standard)
-            </button>
-            <button
-              type="button"
-              onClick={() => setData(CHARDHAM_PRESET)}
-              className="px-2.5 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-300 rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
-            >
-              10D Chardham (Standard)
-            </button>
-            <button
-              type="button"
-              onClick={() => setData(DODHAM_6D_PRESET)}
-              className="px-2.5 py-1 bg-purple-50 text-purple-800 hover:bg-purple-100 border border-purple-300 rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
-              title="6 Days / 5 Nights Do Dham Yatra (Kedarnath + Badrinath via Guptkashi, Chopta & Pipalkoti)"
-            >
-              6D Do Dham (Kedar + Badri)
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowGalleryModal(true)}
-              className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition cursor-pointer shadow-xs flex items-center gap-1"
-              title="Select photos from your Dham Photo Library & Custom Uploads"
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>Pick Gallery Photos ({dhamGallery.filter(p => p.isCustom).length > 0 ? `${dhamGallery.filter(p => p.isCustom).length} Custom` : `${dhamGallery.length}`})</span>
-            </button>
-          </div>
-
-          {/* 👥 Dynamic Pax & Vehicle Selector (Direct 1-Click Itinerary Quote) */}
-          <div className="bg-gradient-to-r from-sky-50 via-blue-50/70 to-indigo-50/70 border-2 border-sky-300 rounded-xl p-3 shadow-xs space-y-2.5">
-            <div className="flex items-center justify-between gap-1 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">👥</span>
-                <span className="text-[11.5px] font-black uppercase tracking-wider text-sky-950">
-                  Select Group Pax (1-Click Quote):
-                </span>
-              </div>
-              <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
-                data.showPaxMatrixOnPrint 
-                  ? "bg-amber-100 text-amber-900 border-amber-300"
-                  : "bg-emerald-100 text-emerald-900 border-emerald-300"
-              }`}>
-                {data.showPaxMatrixOnPrint ? "📊 Full Matrix Active" : `🎯 ${data.selectedPaxCount || 4} Pax Single Quote Active`}
+          {/* 💰 Manual Package Pricing Box (Per Person & Total Cost) */}
+          <div className="bg-white border-2 border-emerald-300 rounded-xl p-3 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11.5px] font-black uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+                <span>💰</span>
+                <span>Package Pricing (Manual Quote)</span>
+              </span>
+              <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                100% Custom
               </span>
             </div>
 
-            <p className="text-[11px] text-gray-700 leading-snug">
-              Neeche se pax select kijiye — itinerary ke pricing section mein <b>sirf wahi particular package</b> quote hoga:
-            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10.5px] font-bold text-gray-700 mb-1">
+                  Price / Person (₹)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. ₹ 10,499 / Pax"
+                  value={data.pricingTiers[0]?.price || ""}
+                  onChange={e => {
+                    const updated = [...(data.pricingTiers.length > 0 ? data.pricingTiers : [{ package: "Private Standard Package", price: "", totalPackagePrice: "", hotelCategory: "Standard Clean Hotel", meals: "Breakfast & Dinner (MAP)", specialFeature: data.selectedVehicle || "Dedicated Hill Vehicle" }])];
+                    updated[0] = { ...updated[0], price: e.target.value };
+                    setData({ ...data, pricingTiers: updated, paxVehicleSlabs: undefined, showPaxMatrixOnPrint: false, selectedPricingOption: "single_quote" });
+                  }}
+                  className="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-300 focus:border-[#0369a1] focus:outline-none rounded-lg text-xs font-black text-[#0369a1]"
+                />
+              </div>
 
-            {/* Quick Pax Buttons */}
-            <div className="grid grid-cols-4 gap-1.5">
-              {activeSlabs.map((slab) => {
-                const isSelected = !data.showPaxMatrixOnPrint && (data.selectedPaxCount || 4) === slab.paxCount;
-                return (
-                  <button
-                    key={slab.paxCount}
-                    type="button"
-                    onClick={() => selectPaxSlab(slab)}
-                    className={`p-1.5 rounded-xl border text-center transition cursor-pointer flex flex-col justify-between ${
-                      isSelected
-                        ? "bg-[#0369a1] text-white border-[#0369a1] shadow-md ring-2 ring-sky-400 scale-[1.02]"
-                        : "bg-white text-gray-800 border-sky-200 hover:border-sky-400 hover:bg-sky-50 shadow-2xs"
-                    }`}
-                    title={`Quote specifically for ${slab.paxLabel} (${slab.vehicleName}) @ ₹${slab.ratePerPax.toLocaleString('en-IN')}`}
-                  >
-                    <span className={`text-[11.5px] font-black ${isSelected ? "text-white" : "text-sky-950"}`}>
-                      {slab.paxLabel}
-                    </span>
-                    <span className={`text-[9px] font-semibold truncate ${isSelected ? "text-sky-100" : "text-gray-500"}`}>
-                      {slab.vehicleCategory}
-                    </span>
-                    <span className={`text-[10px] font-black mt-0.5 ${isSelected ? "text-amber-200" : "text-emerald-700"}`}>
-                      ₹{slab.ratePerPax.toLocaleString('en-IN')}
-                    </span>
-                  </button>
-                );
-              })}
+              <div>
+                <label className="block text-[10.5px] font-bold text-gray-700 mb-1">
+                  Total Package Cost (₹)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. ₹ 41,996/-"
+                  value={data.pricingTiers[0]?.totalPackagePrice || ""}
+                  onChange={e => {
+                    const updated = [...(data.pricingTiers.length > 0 ? data.pricingTiers : [{ package: "Private Standard Package", price: "", totalPackagePrice: "", hotelCategory: "Standard Clean Hotel", meals: "Breakfast & Dinner (MAP)", specialFeature: data.selectedVehicle || "Dedicated Hill Vehicle" }])];
+                    updated[0] = { ...updated[0], totalPackagePrice: e.target.value };
+                    setData({ ...data, pricingTiers: updated, paxVehicleSlabs: undefined, showPaxMatrixOnPrint: false, selectedPricingOption: "single_quote" });
+                  }}
+                  className="w-full px-2.5 py-1.5 bg-emerald-50/50 border border-emerald-300 focus:border-emerald-600 focus:outline-none rounded-lg text-xs font-black text-emerald-800"
+                />
+              </div>
+            </div>
 
-              {/* Option to show Full Matrix Table */}
-              <button
-                type="button"
-                onClick={selectAllPaxMatrix}
-                className={`p-1.5 rounded-xl border text-center transition cursor-pointer flex flex-col justify-between ${
-                  data.showPaxMatrixOnPrint
-                    ? "bg-[#0369a1] text-white border-[#0369a1] shadow-md ring-2 ring-sky-400 scale-[1.02]"
-                    : "bg-white text-gray-800 border-sky-200 hover:border-sky-400 hover:bg-sky-50 shadow-2xs"
-                }`}
-                title="Display all 7 group sizes in the pricing matrix table on Page 3"
-              >
-                <span className={`text-[11.5px] font-black ${data.showPaxMatrixOnPrint ? "text-white" : "text-sky-950"}`}>
-                  📊 All Pax
-                </span>
-                <span className={`text-[9px] font-semibold truncate ${data.showPaxMatrixOnPrint ? "text-sky-100" : "text-gray-500"}`}>
-                  Full Matrix
-                </span>
-                <span className={`text-[9.5px] font-black mt-0.5 ${data.showPaxMatrixOnPrint ? "text-amber-200" : "text-sky-800"}`}>
-                  Table Mode
-                </span>
-              </button>
+            <div>
+              <label className="block text-[10px] font-bold text-gray-600 mb-1">
+                Group / Vehicle Label (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. 04 Pax (Swift Dzire / Sedan)"
+                value={data.pricingTiers[0]?.package || ""}
+                onChange={e => {
+                  const updated = [...(data.pricingTiers.length > 0 ? data.pricingTiers : [{ package: "", price: "", totalPackagePrice: "", hotelCategory: "Standard Clean Hotel", meals: "Breakfast & Dinner (MAP)", specialFeature: data.selectedVehicle || "Dedicated Hill Vehicle" }])];
+                  updated[0] = { ...updated[0], package: e.target.value };
+                  setData({ ...data, pricingTiers: updated });
+                }}
+                className="w-full px-2.5 py-1 bg-gray-50 border border-gray-200 focus:border-sky-400 focus:outline-none rounded-lg text-[11px] font-semibold text-gray-800"
+              />
             </div>
           </div>
 
@@ -6385,221 +6279,11 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
             </div>
           )}
 
-          {/* TAB 3: PRICING TIERS & DYNAMIC PAX VEHICLE CALCULATOR */}
+          {/* TAB 3: MANUAL PACKAGE PRICING */}
           {activeTab === "pricing" && (
             <div className="space-y-4 text-xs">
-              
-              {/* DYNAMIC PAX & MOUNTAIN VEHICLE PRICING CALCULATOR */}
-              <div className="p-3 bg-gradient-to-r from-sky-50 via-blue-50/70 to-indigo-50/60 border border-sky-300 rounded-xl space-y-3 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-base">🚗</span>
-                    <span className="font-black text-sky-950 text-[12px] uppercase tracking-wider">
-                      Dynamic Pax & Mountain Vehicle Pricing
-                    </span>
-                  </div>
-                  <span className="text-[10px] bg-sky-200/80 text-sky-900 font-black px-2 py-0.5 rounded-full">
-                    Slab Calculator
-                  </span>
-                </div>
-
-                <p className="text-[11px] text-gray-700 leading-snug">
-                  Select customer group size to automatically adjust vehicle type, per-head price, and room count. Or print the full group matrix table directly on Page 3!
-                </p>
-
-                {/* Quick-Click Pax Selection Chips */}
-                <div>
-                  <label className="block text-[10.5px] font-bold text-sky-950 mb-1.5 flex items-center justify-between">
-                    <span>⚡ 1-Click Select Quoted Group Size:</span>
-                    <span className="text-[9.5px] text-gray-500 font-semibold">Auto-calculates vehicle &amp; total price</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {(data.paxVehicleSlabs && data.paxVehicleSlabs.length > 0 ? data.paxVehicleSlabs : DEFAULT_WINTER_PAX_SLABS_5D).map((slab) => {
-                      const isSelected = (data.selectedPaxCount || 4) === slab.paxCount;
-                      const totalCost = slab.totalPackageRate || (slab.paxCount * slab.ratePerPax);
-                      const cleanLabel = slab.paxLabel.replace(/07\s*-\s*08/i, "08 Pax").trim();
-                      const vehTag = slab.vehicleCategory?.includes("Tempo") 
-                        ? `${slab.paxCount}S Tempo` 
-                        : slab.vehicleCategory?.includes("Innova") || slab.vehicleCategory?.includes("MPV") 
-                          ? "Innova" 
-                          : slab.vehicleCategory?.includes("SUV") 
-                            ? "SUV" 
-                            : "Sedan";
-
-                      return (
-                        <button
-                          key={slab.paxCount}
-                          type="button"
-                          onClick={() => selectPaxSlab(slab)}
-                          className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-[84px] relative overflow-hidden ${
-                            isSelected
-                              ? "bg-gradient-to-br from-[#0369a1] via-sky-800 to-sky-950 text-white border-[#0369a1] shadow-md ring-2 ring-sky-300 ring-offset-1 scale-[1.01]"
-                              : "bg-white text-gray-800 border-sky-200 hover:border-sky-400 hover:bg-sky-50 shadow-2xs"
-                          }`}
-                        >
-                          {/* Top: Group & Vehicle Tag */}
-                          <div className="flex items-center justify-between w-full">
-                            <span className={`text-[12px] font-black tracking-tight ${isSelected ? "text-white" : "text-sky-950"}`}>
-                              {cleanLabel}
-                            </span>
-                            <span className={`text-[8.5px] font-extrabold px-1.5 py-0.2 rounded ${
-                              isSelected ? "bg-white/20 text-white" : "bg-sky-50 text-[#0369a1] border border-sky-200"
-                            }`}>
-                              {vehTag}
-                            </span>
-                          </div>
-
-                          {/* Middle: Per Pax Rate */}
-                          <div className="my-auto py-0.5">
-                            <div className={`text-[12px] font-black leading-tight ${isSelected ? "text-amber-300" : "text-[#0369a1]"}`}>
-                              ₹ {slab.ratePerPax.toLocaleString('en-IN')} <span className="text-[8.5px] font-medium opacity-80">/pax</span>
-                            </div>
-                          </div>
-
-                          {/* Bottom: Total Package Cost */}
-                          <div className={`text-[9.5px] font-bold leading-none ${isSelected ? "text-emerald-200" : "text-emerald-700"}`}>
-                            Total: <span className="font-black">₹ {totalCost.toLocaleString('en-IN')}</span>
-                          </div>
-
-                          {/* Selected indicator */}
-                          {isSelected && (
-                            <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Active Selected Quote Info Card */}
-                <div className="p-3 bg-white rounded-xl border border-sky-200 shadow-2xs flex items-center justify-between flex-wrap gap-2.5">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      <span className="text-[9.5px] font-bold uppercase tracking-wider text-gray-600">
-                        Active Customer Quote
-                      </span>
-                    </div>
-                    <span className="text-[13px] font-black text-[#0369a1] block truncate mt-0.5">
-                      {data.selectedPaxCount ? `${String(data.selectedPaxCount).padStart(2, '0')} Pax` : "04 Pax"} · {data.selectedVehicle || "Swift Dzire / Sedan"}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-right">
-                    <div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-gray-500 block">
-                        Per Pax Rate
-                      </span>
-                      <span className="text-[12.5px] font-black text-[#0369a1]">
-                        ₹ {(data.paxVehicleSlabs?.find(s => s.paxCount === (data.selectedPaxCount || 4))?.ratePerPax || 10499).toLocaleString('en-IN')}/- <span className="text-[9px] font-medium text-gray-600 block">/ person</span>
-                      </span>
-                    </div>
-                    <div className="pl-3 border-l-2 border-sky-300">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-800 block">
-                        Total Package Cost
-                      </span>
-                      <span className="text-[14px] font-black text-emerald-700">
-                        ₹ {(((data.paxVehicleSlabs?.find(s => s.paxCount === (data.selectedPaxCount || 4))?.ratePerPax || 10499)) * (data.selectedPaxCount || 4)).toLocaleString('en-IN')}/- <span className="text-[9px] font-bold text-emerald-600 block">All-Inclusive Total</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Print Options & Toggles */}
-                <div className="flex items-center justify-between pt-1 border-t border-sky-200/80">
-                  <label className="flex items-center gap-2 cursor-pointer text-gray-900 font-bold select-none text-[11px]">
-                    <input
-                      type="checkbox"
-                      checked={data.showPaxMatrixOnPrint === true && data.selectedPricingOption === "matrix_table"}
-                      onChange={e => setData({ 
-                        ...data, 
-                        showPaxMatrixOnPrint: e.target.checked,
-                        selectedPricingOption: e.target.checked ? "matrix_table" : "single_quote"
-                      })}
-                      className="rounded border-gray-300 text-sky-600 focus:ring-sky-500 w-4 h-4 cursor-pointer"
-                    />
-                    <span>Print Full Comparison Matrix Table (all group sizes on Page 3)</span>
-                  </label>
-                  {!data.paxVehicleSlabs && (
-                    <button
-                      type="button"
-                      onClick={() => setData({ ...data, paxVehicleSlabs: DEFAULT_WINTER_PAX_SLABS_3D, showPaxMatrixOnPrint: true })}
-                      className="text-[10px] text-sky-700 hover:underline font-bold"
-                    >
-                      Initialize Slabs
-                    </button>
-                  )}
-                </div>
-
-                {/* Editable Slabs Rates Table */}
-                {data.paxVehicleSlabs && data.paxVehicleSlabs.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-black text-gray-800">
-                        Edit Group Sizing Rates & Vehicles:
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setData({ ...data, paxVehicleSlabs: DEFAULT_WINTER_PAX_SLABS_3D })}
-                        className="text-[10px] text-sky-600 hover:text-sky-800 font-bold cursor-pointer"
-                      >
-                        Reset to 3D Slabs
-                      </button>
-                    </div>
-                    <div className="max-h-48 overflow-y-auto rounded-lg border border-gray-200 bg-white">
-                      <table className="w-full text-[10.5px] text-left">
-                        <thead className="bg-gray-100 text-gray-700 font-bold sticky top-0">
-                          <tr>
-                            <th className="p-1.5">Pax</th>
-                            <th className="p-1.5">Vehicle</th>
-                            <th className="p-1.5">Rooms</th>
-                            <th className="p-1.5 text-right">Rate / Pax (₹)</th>
-                            <th className="p-1.5 text-right bg-emerald-50 text-emerald-900">Total Package (₹)</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                          {data.paxVehicleSlabs.map((slab, sIdx) => (
-                            <tr key={sIdx} className={data.selectedPaxCount === slab.paxCount ? "bg-sky-50" : ""}>
-                              <td className="p-1.5 font-bold text-gray-900 whitespace-nowrap">
-                                {slab.paxLabel}
-                              </td>
-                              <td className="p-1">
-                                <input
-                                  type="text"
-                                  value={slab.vehicleName}
-                                  onChange={e => updateSlabField(sIdx, "vehicleName", e.target.value)}
-                                  className="w-full px-1.5 py-0.5 border border-gray-200 rounded text-[10.5px]"
-                                />
-                              </td>
-                              <td className="p-1">
-                                <input
-                                  type="text"
-                                  value={slab.roomsCount}
-                                  onChange={e => updateSlabField(sIdx, "roomsCount", e.target.value)}
-                                  className="w-full px-1.5 py-0.5 border border-gray-200 rounded text-[10.5px]"
-                                />
-                              </td>
-                              <td className="p-1 text-right">
-                                <input
-                                  type="number"
-                                  value={slab.ratePerPax}
-                                  onChange={e => updateSlabField(sIdx, "ratePerPax", parseInt(e.target.value) || 0)}
-                                  className="w-20 px-1.5 py-0.5 border border-gray-200 rounded text-[10.5px] font-bold text-[#0369a1] text-right"
-                                />
-                              </td>
-                              <td className="p-1 text-right font-black text-emerald-700 bg-emerald-50/60 text-[11px] whitespace-nowrap px-2">
-                                ₹ {(slab.paxCount * slab.ratePerPax).toLocaleString('en-IN')}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <span className="font-semibold text-gray-700">Manual / Custom Multi-Tier Pricing</span>
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-gray-800">Package Pricing Tiers (Per Person &amp; Total)</span>
                 <button
                   onClick={addTier}
                   className="flex items-center gap-1 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs cursor-pointer shadow-xs"
@@ -6623,7 +6307,7 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
                 {data.pricingTiers.map((tier, idx) => (
                   <div key={idx} className="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-gray-900">{tier.package}</span>
+                      <span className="font-bold text-gray-900">{tier.package || `Tier ${idx + 1}`}</span>
                       <button
                         onClick={() => removeTier(idx)}
                         className="text-gray-400 hover:text-rose-500 cursor-pointer"
@@ -6631,9 +6315,9 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[10px] text-gray-500">Tier Name</label>
+                        <label className="block text-[10px] text-gray-500">Group / Tier Name</label>
                         <input
                           type="text"
                           value={tier.package}
@@ -6645,9 +6329,20 @@ _Please find the attached complete 4-Page Official PDF Itinerary with day-wise i
                         <label className="block text-[10px] text-gray-500">Price / Person</label>
                         <input
                           type="text"
+                          placeholder="e.g. ₹ 10,499 / Pax"
                           value={tier.price}
                           onChange={e => updateTier(idx, "price", e.target.value)}
-                          className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-emerald-600"
+                          className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-[#0369a1]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-gray-500">Total Package Cost</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. ₹ 41,996/-"
+                          value={tier.totalPackagePrice || ""}
+                          onChange={e => updateTier(idx, "totalPackagePrice", e.target.value)}
+                          className="w-full px-2 py-1 bg-white border border-gray-200 rounded text-xs font-bold text-emerald-700"
                         />
                       </div>
                     </div>
